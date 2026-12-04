@@ -33,7 +33,8 @@ settings.domStorageEnabled = true
                 lastJson?.let { evaluateJavascript("render($it)", null) }
             }
         }
-        loadDataWithBaseURL(null, html(), "text/html", "UTF-8", null)
+        loadDataWithBaseURL("https://localhost", html(), "text/html", "UTF-8", null)
+
     }
 
     fun updateData(list: List<ControllerData>, lastOkMs: Long = System.currentTimeMillis()) {
@@ -186,7 +187,8 @@ let useF = false;
 function fmtT(s) { const c = parseFloat(s); return isNaN(c) || !useF ? s : ((c * 9 / 5) + 32).toFixed(1) + '°F'; }
 document.querySelector('.clk').onclick = () => { useF = !useF; if (window.lastD) render(window.lastD); };
 const DEF = {ft1:18,ft2:28,fv1:1.0,fv2:1.5,fh1:40,fh2:65,vt1:20,vt2:30,vv1:0.8,vv2:1.2,vh1:55,vh2:78,p1:5.5,p2:6.5,e1:0.8,e2:2.4,w1:18,w2:24};
-let C = Object.assign({}, DEF, JSON.parse(localStorage.getItem('aci_cfg') || '{}')), ht;
+let C = Object.assign({}, DEF, (() => { try { return JSON.parse(localStorage.getItem('aci_cfg') || '{}'); } catch(e) { return {}; } })()), ht;
+
 const clkEl = document.querySelector('.clk');
 clkEl.onpointerdown = () => { ht = setTimeout(() => { Object.keys(DEF).forEach(k => document.getElementById(k).value = C[k]); cfg.style.display = 'flex'; }, 600); };
 clkEl.onpointerup = clkEl.onpointerleave = () => clearTimeout(ht);
