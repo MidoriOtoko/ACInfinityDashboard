@@ -98,7 +98,8 @@ body{animation:gd 60s linear infinite,bi 240s steps(1) infinite}
 .dot{width:10px;height:10px;border-radius:50%;background:#34D399;display:inline-block;margin-right:7px}
 .dot.off{background:#F87171;box-shadow:0 0 8px #F87171}
 
-.hyd{position:absolute;top:66px;left:14px;display:flex;gap:12px}
+.hyd{position:absolute;top:86px;left:14px;display:flex;gap:12px}
+
 
 .mring{position:relative;flex-shrink:0;width:82px;height:82px;border-radius:50%;border:2.2px solid var(--rc,#34D399);box-shadow:0 0 12px -2px var(--rc,#34D399);background:#05060880;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .mval{font-size:18px;font-weight:800;color:#F8FAFC}
