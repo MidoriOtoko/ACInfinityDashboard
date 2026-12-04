@@ -147,8 +147,9 @@ body{animation:gd 60s linear infinite,bi 240s steps(1) infinite}
 <div class="crow"><span>VEG TEMP (°C)</span><span><input id="vt1"> – <input id="vt2"></span></div>
 <div class="crow"><span>VEG VPD (kPa)</span><span><input id="vv1"> – <input id="vv2"></span></div>
 <div class="crow"><span>VEG RH (%)</span><span><input id="vh1"> – <input id="vh2"></span></div>
-<div class="crow"><span>HYDRO pH / EC</span><span><input id="p1">-<input id="p2"> / <input id="e1">-<input id="e2"></span></div>
-<div class="crow"><span>WATER TEMP (°C)</span><span><input id="w1"> – <input id="w2"></span></div>
+<div class="crow" id="hr1"><span>HYDRO pH / EC</span><span><input id="p1">-<input id="p2"> / <input id="e1">-<input id="e2"></span></div>
+<div class="crow" id="hr2"><span>WATER TEMP (°C)</span><span><input id="w1"> – <input id="w2"></span></div>
+
 <div style="display:flex;gap:8px;margin-top:12px"><button onclick="saveCfg()" style="flex:1;padding:8px;background:#10B981;border:0;border-radius:8px;color:#fff;font-weight:800">SAVE</button><button onclick="cfg.style.display='none'" style="padding:8px 14px;background:#334155;border:0;border-radius:8px;color:#fff;font-weight:800">CLOSE</button></div></div></div>
 
 
@@ -201,7 +202,8 @@ let C = {d: Object.assign({}, D0, sv.d), n: Object.assign({}, N0, sv.n)}, em = '
 
 const clkEl = document.querySelector('.clk');
 function fillM() { Object.keys(D0).forEach(k => document.getElementById(k).value = C[em][k]); }
-function setM(m) { em = m; bd.style.background = m == 'd' ? '#10B981' : '#334155'; bn.style.background = m == 'n' ? '#10B981' : '#334155'; fillM(); }
+function setM(m) { em = m; bd.style.background = m == 'd' ? '#10B981' : '#334155'; bn.style.background = m == 'n' ? '#10B981' : '#334155'; hr1.style.display = hr2.style.display = m == 'd' ? 'flex' : 'none'; fillM(); }
+
 clkEl.onpointerdown = () => { ht = setTimeout(() => { fillM(); cfg.style.display = 'flex'; }, 600); };
 clkEl.onpointerup = clkEl.onpointerleave = () => clearTimeout(ht);
 function saveCfg() { Object.keys(D0).forEach(k => { const v = parseFloat(document.getElementById(k).value); if (!isNaN(v)) C[em][k] = v; }); localStorage.setItem('aci_cfg2', JSON.stringify(C)); cfg.style.display = 'none'; if (window.lastD) render(window.lastD); }
