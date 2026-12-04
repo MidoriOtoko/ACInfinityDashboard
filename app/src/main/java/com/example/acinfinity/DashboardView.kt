@@ -34,11 +34,14 @@ class DashboardView(context: Context, private val onLogout: () -> Unit) : WebVie
         loadDataWithBaseURL(null, html(), "text/html", "UTF-8", null)
     }
 
-    fun updateData(list: List<ControllerData>) {
+    fun updateData(list: List<ControllerData>, lastOkMs: Long = System.currentTimeMillis()) {
+
         val root = JSONObject()
         val f = list.firstOrNull { it.type == 20 } ?: list.getOrNull(0)
         val v = list.firstOrNull { it.type != 20 && it != f } ?: list.getOrNull(1)
         fun pack(c: ControllerData) = JSONObject()
+.put("nm", c.name.uppercase(Locale.US)).put("ts", lastOkMs)
+
             .put("t", String.format(Locale.US, "%.1f°C", c.tempC))
             .put("v", String.format(Locale.US, "%.2f", c.vpd))
             .put("h", String.format(Locale.US, "%.1f%%", c.rh))
@@ -66,6 +69,9 @@ class DashboardView(context: Context, private val onLogout: () -> Unit) : WebVie
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
 body{background:#050608 radial-gradient(#1E293B 1px,transparent 1px);background-size:22px 22px;animation:gd 60s linear infinite;color:#F8FAFC;height:100vh;display:flex;overflow:hidden}
+@keyframes bi{0%,100%{transform:translate(0,0)}25%{transform:translate(2px,1px)}50%{transform:translate(-2px,2px)}75%{transform:translate(1px,-2px)}}
+body{animation:gd 60s linear infinite,bi 240s steps(1) infinite}
+
 @keyframes gd{from{background-position:0 0}to{background-position:220px 220px}}
 .clk{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);z-index:10;background:#050608EB;border:1px solid #1E293B;border-radius:14px;padding:6px 15px;text-align:center;box-shadow:0 4px 18px #00000090}
 .ctm{font-size:26px;font-weight:800;letter-spacing:.05em;color:#F8FAFC;line-height:1.05}
@@ -87,6 +93,8 @@ body{background:#050608 radial-gradient(#1E293B 1px,transparent 1px);background-
 @keyframes fl{0%{opacity:0;transform:translateY(0) scale(.6)}25%{opacity:.95}100%{opacity:0;transform:translateY(-140px) scale(1.2)}}
 .hdr{display:flex;align-items:center;font-size:14px;font-weight:800;letter-spacing:.07em;z-index:2}
 .dot{width:10px;height:10px;border-radius:50%;background:#34D399;display:inline-block;margin-right:7px}
+.dot.off{background:#F87171;box-shadow:0 0 8px #F87171}
+
 .hyd{position:absolute;top:52px;left:14px;display:flex;gap:12px}
 .mring{position:relative;flex-shrink:0;width:82px;height:82px;border-radius:50%;border:2.2px solid var(--rc,#34D399);box-shadow:0 0 12px -2px var(--rc,#34D399);background:#05060880;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .mval{font-size:18px;font-weight:800;color:#F8FAFC}
@@ -120,8 +128,8 @@ body{background:#050608 radial-gradient(#1E293B 1px,transparent 1px);background-
 <div class="clk"><div class="ctm" id="ctm">--:--</div><div class="cdt" id="cdt">--- -- ---</div></div>
 <div class="col" id="fc" style="--c:#34D399">
   <div class="glow"></div><div class="snr"></div><div class="sun"></div><div class="sparks" id="fsp"></div>
-  <div class="hdr"><span class="dot" onclick="App.tapDot()"></span><span style="color:#34D399">FLOWER AI+</span></div>
-  <div class="hyd">
+  <div class="hdr"><span class="dot" id="dot" onclick="App.tapDot()"></span><span id="fnm" style="color:#34D399">FLOWER AI+</span></div>
+
     <div class="mring" id="phr"><div class="mval" id="ph">--</div><div class="mlbl">pH</div></div>
     <div class="mring" id="ecr"><div class="mval" id="ec">--</div><div class="mlbl">EC</div></div>
     <div class="mring" id="wtr"><div class="mval" id="wt">--</div><div class="mlbl">TEMP</div></div>
@@ -136,7 +144,8 @@ body{background:#050608 radial-gradient(#1E293B 1px,transparent 1px);background-
 </div>
 <div class="col" id="vc" style="--c:#60A5FA">
   <div class="glow"></div><div class="snr"></div><div class="sun"></div><div class="sparks" id="vsp"></div>
-  <div class="hdr"><span style="color:#60A5FA">VEG 69+</span></div>
+  <div class="hdr"><span id="vnm" style="color:#60A5FA">VEG 69+</span></div>
+
   <svg class="dial" id="vd" viewBox="0 0 64 64"></svg>
   <div class="rings">
     <div class="ring" id="vtr"><div class="val" id="vt">--°C</div><div class="lbl">TEMP</div></div>
@@ -152,7 +161,11 @@ function tick() {
   document.getElementById('ctm').textContent = String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
   document.getElementById('cdt').textContent = DAYS[n.getDay()] + ' ' + n.getDate() + ' ' + MONS[n.getMonth()];
 }
-tick(); setInterval(tick, 1000);
+let useF = false;
+function fmtT(s) { const c = parseFloat(s); return isNaN(c) || !useF ? s : ((c * 9 / 5) + 32).toFixed(1) + '°F'; }
+document.querySelector('.clk').onclick = () => { useF = !useF; if (window.lastD) render(window.lastD); };
+tick(); setInterval(() => { tick(); const d = document.getElementById('dot'); if (d && window.lastTs) d.classList.toggle('off', Date.now() - window.lastTs > 30000); }, 1000);
+
 const S = {
   fan: '<circle cx="12" cy="12" r="2"/><path d="M12 10c0-3 2-6 4.5-5S18 9 14 11m-1 2.5c2.5 1.5 4 4.5 2 6s-4.5-.5-4-4.5m-2 0c-2.5 1.5-6 1.5-6-1s3-3.5 6-1"/>',
   bulb: '<path d="M9 18h6m-5 3h4M9 14c-2-1.5-3-3.5-3-6a6 6 0 1 1 12 0c0 2.5-1 4.5-3 6v1H9v-1z"/>',
@@ -225,14 +238,24 @@ function ports(id, list) {
   }).join('');
 }
 function render(d) {
+window.lastD = d;
+
   [['f', '#34D399', 18, 28, 1.0, 1.5, 40, 65], ['v', '#60A5FA', 20, 30, 0.8, 1.2, 55, 78]].forEach(([k, ok, t1, t2, v1, v2, h1, h2]) => {
     if (!d[k]) return;
-    document.getElementById(k + 't').textContent = d[k].t;
+if (d[k].nm) document.getElementById(k + 'nm').textContent = d[k].nm;
+if (d[k].ts) window.lastTs = d[k].ts;
+
+    document.getElementById(k + 't').textContent = fmtT(d[k].t);
+
     document.getElementById(k + 'v').textContent = d[k].v;
     document.getElementById(k + 'h').textContent = d[k].h;
     const tr = document.getElementById(k + 'tr'), vr = document.getElementById(k + 'vr'), hr = document.getElementById(k + 'hr'), col = document.getElementById(k + 'c');
     tint(tr, d[k].t, t1, t2, ok); tint(vr, d[k].v, v1, v2, ok); tint(hr, d[k].h, h1, h2, ok);
-    trend(tr, k + 't', d[k].t, 0.15); trend(vr, k + 'v', d[k].v, 0.02); trend(hr, k + 'h', d[k].h, 0.4);
+    trend(tr, k + 't', d[k].t, 0.15);
+tint(document.getElementById('phr'), d.f.ph, 5.5, 6.5, '#34D399');
+tint(document.getElementById('ecr'), d.f.ec, 0.8, 2.4, '#34D399');
+tint(document.getElementById('wtr'), d.f.wt, 18, 24, '#34D399');
+ trend(vr, k + 'v', d[k].v, 0.02); trend(hr, k + 'h', d[k].h, 0.4);
     vr.classList.remove('ripple'); void vr.offsetWidth; vr.classList.add('ripple');
     if (col) { col.classList.remove('ping'); void col.offsetWidth; col.classList.add('ping'); }
     ports(k + 'p', d[k].p);
@@ -241,7 +264,8 @@ function render(d) {
   if (d.f) {
     document.getElementById('ph').textContent = d.f.ph;
     document.getElementById('ec').textContent = d.f.ec;
-    document.getElementById('wt').textContent = d.f.wt;
+    document.getElementById('wt').textContent = fmtT(d.f.wt);
+
     trend(document.getElementById('phr'), 'ph', d.f.ph, 0.04);
     trend(document.getElementById('ecr'), 'ec', d.f.ec, 0.03);
     trend(document.getElementById('wtr'), 'wt', d.f.wt, 0.15);
