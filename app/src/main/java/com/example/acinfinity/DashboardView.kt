@@ -129,6 +129,7 @@ body{animation:gd 60s linear infinite,bi 240s steps(1) infinite}
 <div class="col" id="fc" style="--c:#34D399">
   <div class="glow"></div><div class="snr"></div><div class="sun"></div><div class="sparks" id="fsp"></div>
   <div class="hdr"><span class="dot" id="dot" onclick="App.tapDot()"></span><span id="fnm" style="color:#34D399">FLOWER AI+</span></div>
+<div class="hyd">
 
     <div class="mring" id="phr"><div class="mval" id="ph">--</div><div class="mlbl">pH</div></div>
     <div class="mring" id="ecr"><div class="mval" id="ec">--</div><div class="mlbl">EC</div></div>
