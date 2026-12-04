@@ -98,7 +98,8 @@ body{animation:gd 60s linear infinite,bi 240s steps(1) infinite}
 .dot{width:10px;height:10px;border-radius:50%;background:#34D399;display:inline-block;margin-right:7px}
 .dot.off{background:#F87171;box-shadow:0 0 8px #F87171}
 
-.hyd{position:absolute;top:52px;left:14px;display:flex;gap:12px}
+.hyd{position:absolute;top:66px;left:14px;display:flex;gap:12px}
+
 .mring{position:relative;flex-shrink:0;width:82px;height:82px;border-radius:50%;border:2.2px solid var(--rc,#34D399);box-shadow:0 0 12px -2px var(--rc,#34D399);background:#05060880;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .mval{font-size:18px;font-weight:800;color:#F8FAFC}
 .mlbl{font-size:10px;color:#94A3B8;margin-top:2px;letter-spacing:.06em}
@@ -125,8 +126,9 @@ body{animation:gd 60s linear infinite,bi 240s steps(1) infinite}
 .on .pcirc{border-color:var(--c);color:var(--c);box-shadow:0 0 12px var(--c)}
 .spin{animation:sp var(--spd,2s) linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-#cfg{display:none;position:fixed;inset:0;background:#050608E6;z-index:50;align-items:center;justify-content:center}
-.cbox{background:#0F172A;border:1px solid #334155;border-radius:16px;padding:18px;width:460px;max-width:92vw}
+#cfg{display:none;position:fixed;inset:0;background:#050608E6;z-index:50;align-items:flex-start;justify-content:center;padding-top:10px;overflow-y:auto}
+.cbox{background:#0F172A;border:1px solid #334155;border-radius:16px;padding:12px 16px;width:460px;max-width:92vw;max-height:54vh;overflow-y:auto}
+
 .crow{display:flex;justify-content:space-between;align-items:center;margin:7px 0;font-size:12px;font-weight:700}
 .crow input{width:64px;background:#050608;border:1px solid #334155;color:#F8FAFC;border-radius:6px;padding:4px;text-align:center}
 
