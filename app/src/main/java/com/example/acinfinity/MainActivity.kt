@@ -20,6 +20,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var dashboardView: DashboardView
     private var token: String? = null
     private var polling = false
+    private var lastOkMs = 0L
+    private val schedCache = mutableMapOf<String, Pair<Long, Pair<Int, Int>>>()
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +36,10 @@ class MainActivity : AppCompatActivity() {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemBars()
     }
+
+    override fun onPause() { super.onPause(); polling = false; handler.removeCallbacksAndMessages(null) }
+    override fun onResume() { super.onResume(); if (::dashboardView.isInitialized && !polling) { polling = true; pollLoop() } }
+
 
     private fun hideSystemBars() {
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
@@ -67,11 +74,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun fetchLightSched(devId: String, port: Int, tk: String): Pair<Int, Int>? {
+        val key = "$devId:$port"; val now = System.currentTimeMillis()
+        schedCache[key]?.let { if (now - it.first < 900_000L) return it.second }
+
         return try {
             val d = JSONObject(apiPost("/api/dev/getdevModeSettingList", "devId=$devId&port=$port", tk)).optJSONObject("data") ?: return null
             val st = d.optInt("schedStartTime", d.optInt("onTime", -1))
             val et = d.optInt("schedEndtTime", d.optInt("schedEndTime", d.optInt("offTime", -1)))
-            if (st in 0..1439 && et in 0..1439 && st != et) st to et else null
+            if (st in 0..1439 && et in 0..1439 && st != et) st 3. st.to(et).also { schedCache[key] = now to it }
+ null
         } catch (_: Exception) { null }
     }
 
@@ -120,7 +131,7 @@ class MainActivity : AppCompatActivity() {
                     }
                     list.add(ControllerData(devId, d.optString("devName", "Controller"), devType, temp, rh, vpd, ph, ec, wt, lOn, lOff, ports))
                 }
-                val sorted = list.sortedByDescending { it.type == 20 }; handler.post { dashboardView.updateData(sorted) }
+                val sorted = list.sortedByDescending { it.type == 20 };lastOkMs = System.currentTimeMillis(); handler.post { dashboardView.updateData(sorted) }
             } catch (_: Exception) {}
         }
     }
