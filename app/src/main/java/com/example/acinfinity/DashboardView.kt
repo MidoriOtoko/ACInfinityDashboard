@@ -192,7 +192,8 @@ let useF = false;
 function fmtT(s) { const c = parseFloat(s); return isNaN(c) || !useF ? s : ((c * 9 / 5) + 32).toFixed(1) + '°F'; }
 document.querySelector('.clk').onclick = () => { useF = !useF; if (window.lastD) render(window.lastD); };
 const D0 = {ft1:20,ft2:28,fv1:1.0,fv2:1.5,fh1:40,fh2:65,vt1:22,vt2:30,vv1:0.8,vv2:1.2,vh1:55,vh2:78,p1:5.5,p2:6.5,e1:0.8,e2:2.4,w1:18,w2:24};
-const N0 = {ft1:16,ft2:22,fv1:0.8,fv2:1.2,fh1:45,fh2:65,vt1:18,vt2:24,vv1:0.6,vv2:1.0,vh1:55,vh2:75,p1:5.5,p2:6.5,e1:0.8,e2:2.4,w1:17,w2:22};
+const N0 = {ft1:16,ft2:22,fv1:0.8,fv2:1.2,fh1:45,fh2:65,vt1:18,vt2:24,vv1:0.6,vv2:1.0,vh1:55,vh2:75,p1:5.5,p2:6.5,e1:0.8,e2:2.4,w1:18,w2:24};
+
 
 const sv = (() => { try { return JSON.parse(localStorage.getItem('aci_cfg2') || '{}'); } catch(e) { return {}; } })();
 let C = {d: Object.assign({}, D0, sv.d), n: Object.assign({}, N0, sv.n)}, em = 'd', ht;
@@ -299,9 +300,10 @@ if (d[k].ts) window.lastTs = d[k].ts;
     tint(tr, d[k].t, R[k + 't1'], R[k + 't2'], ok); tint(vr, d[k].v, R[k + 'v1'], R[k + 'v2'], ok); tint(hr, d[k].h, R[k + 'h1'], R[k + 'h2'], ok);
 
     trend(tr, k + 't', d[k].t, 0.15);
-tint(document.getElementById('phr'), d.f.ph, R.p1, R.p2, '#34D399');
-tint(document.getElementById('ecr'), d.f.ec, R.e1, R.e2, '#34D399');
-tint(document.getElementById('wtr'), d.f.wt, R.w1, R.w2, '#34D399');
+tint(document.getElementById('phr'), d.f.ph, C.d.p1, C.d.p2, '#34D399');
+tint(document.getElementById('ecr'), d.f.ec, C.d.e1, C.d.e2, '#34D399');
+tint(document.getElementById('wtr'), d.f.wt, C.d.w1, C.d.w2, '#34D399');
+
 
 
  trend(vr, k + 'v', d[k].v, 0.02); trend(hr, k + 'h', d[k].h, 0.4);
