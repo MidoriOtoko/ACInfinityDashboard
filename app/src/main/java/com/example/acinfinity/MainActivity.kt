@@ -81,8 +81,8 @@ class MainActivity : AppCompatActivity() {
             val d = JSONObject(apiPost("/api/dev/getdevModeSettingList", "devId=$devId&port=$port", tk)).optJSONObject("data") ?: return null
             val st = d.optInt("schedStartTime", d.optInt("onTime", -1))
             val et = d.optInt("schedEndtTime", d.optInt("schedEndTime", d.optInt("offTime", -1)))
-            if (st in 0..1439 && et in 0..1439 && st != et) st 3. st.to(et).also { schedCache[key] = now to it }
- null
+            if (st in 0..1439 && et in 0..1439 && st != et) st.to(et).also { schedCache[key] = now to it } else null
+
         } catch (_: Exception) { null }
     }
 
