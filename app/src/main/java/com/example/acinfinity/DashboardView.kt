@@ -134,10 +134,12 @@ body{animation:gd 60s linear infinite,bi 240s steps(1) infinite}
 .crow input{width:64px;background:#050608;border:1px solid #334155;color:#F8FAFC;border-radius:6px;padding:4px;text-align:center}
 #cfg button{padding:5px 10px;border:0;border-radius:6px;background:#334155;color:#fff;font-weight:800}
 
-body.pip{background:#020A04 repeating-linear-gradient(0deg,#00000055 0 2px,transparent 2px 4px)!important;color:#39FF14}
-body.pip *{font-family:monospace!important;text-shadow:0 0 6px #39FF1480}
-body.pip .col{--c:#39FF14!important;border-color:#154720}
-body.pip .clk,body.pip .cbox,body.pip .pcirc{background:#031207E6;border-color:#39FF14}
+body.pip{background:#010402!important;color:#39FF14}
+body.pip *{font-family:monospace!important;color:#39FF14!important;text-shadow:0 0 8px #39FF1490}
+body.pip .glow,body.pip .sun{display:none!important}
+body.pip .ring,body.pip .mring{border-width:5px!important;box-shadow:inset 0 0 0 3px #010402,inset 0 0 0 4.5px #1E6B2B,0 0 18px var(--rc,#39FF14)!important;background:#020A04!important}
+body.pip .clk{border:2px solid #39FF14!important;background:#010402!important;box-shadow:0 0 16px #39FF1460!important}
+
 
 
 </style>
@@ -304,7 +306,8 @@ window.lastD = d;
 
   [['f', '#34D399', C.ft1, C.ft2, C.fv1, C.fv2, C.fh1, C.fh2], ['v', '#60A5FA', C.vt1, C.vt2, C.vv1, C.vv2, C.vh1, C.vh2]].forEach(([k, ok, t1, t2, v1, v2, h1, h2]) => {
 
-    if (!d[k]) return;
+    if (!d[k]) return;if (isPip) ok = '#39FF14';
+
 const cur = new Date().getHours() * 60 + new Date().getMinutes(), onM = d[k].on, offM = d[k].off;
 const R = (onM >= 0 && offM >= 0 && !(onM < offM ? (cur >= onM && cur < offM) : (cur >= onM || cur < offM))) ? C.n : C.d;
 
