@@ -15,6 +15,8 @@ class DashboardView(context: Context, private val onLogout: () -> Unit) : WebVie
 
     init {
         settings.javaScriptEnabled = true
+settings.domStorageEnabled = true
+
         setBackgroundColor(0xFF050608.toInt())
         addJavascriptInterface(object {
             @JavascriptInterface
@@ -122,10 +124,28 @@ body{animation:gd 60s linear infinite,bi 240s steps(1) infinite}
 .on .pcirc{border-color:var(--c);color:var(--c);box-shadow:0 0 12px var(--c)}
 .spin{animation:sp var(--spd,2s) linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+#cfg{display:none;position:fixed;inset:0;background:#050608E6;z-index:50;align-items:center;justify-content:center}
+.cbox{background:#0F172A;border:1px solid #334155;border-radius:16px;padding:18px;width:460px;max-width:92vw}
+.crow{display:flex;justify-content:space-between;align-items:center;margin:7px 0;font-size:12px;font-weight:700}
+.crow input{width:64px;background:#050608;border:1px solid #334155;color:#F8FAFC;border-radius:6px;padding:4px;text-align:center}
+
 </style>
 </head>
 <body>
 <div class="clk"><div class="ctm" id="ctm">--:--</div><div class="cdt" id="cdt">--- -- ---</div></div>
+<div id="cfg"><div class="cbox">
+<div style="font-weight:800;margin-bottom:8px">TARGET RANGES</div>
+<div class="crow"><span>FLOWER TEMP (°C)</span><span><input id="ft1"> – <input id="ft2"></span></div>
+<div class="crow"><span>FLOWER VPD (kPa)</span><span><input id="fv1"> – <input id="fv2"></span></div>
+<div class="crow"><span>FLOWER RH (%)</span><span><input id="fh1"> – <input id="fh2"></span></div>
+<div class="crow"><span>VEG TEMP (°C)</span><span><input id="vt1"> – <input id="vt2"></span></div>
+<div class="crow"><span>VEG VPD (kPa)</span><span><input id="vv1"> – <input id="vv2"></span></div>
+<div class="crow"><span>VEG RH (%)</span><span><input id="vh1"> – <input id="vh2"></span></div>
+<div class="crow"><span>HYDRO pH / EC</span><span><input id="p1">-<input id="p2"> / <input id="e1">-<input id="e2"></span></div>
+<div class="crow"><span>WATER TEMP (°C)</span><span><input id="w1"> – <input id="w2"></span></div>
+<div style="display:flex;gap:8px;margin-top:12px"><button onclick="saveCfg()" style="flex:1;padding:8px;background:#10B981;border:0;border-radius:8px;color:#fff;font-weight:800">SAVE</button><button onclick="cfg.style.display='none'" style="padding:8px 14px;background:#334155;border:0;border-radius:8px;color:#fff;font-weight:800">CLOSE</button></div></div></div>
+
+
 <div class="col" id="fc" style="--c:#34D399">
   <div class="glow"></div><div class="snr"></div><div class="sun"></div><div class="sparks" id="fsp"></div>
   <div class="hdr"><span class="dot" id="dot" onclick="App.tapDot()"></span><span id="fnm" style="color:#34D399">FLOWER AI+</span></div>
@@ -165,6 +185,13 @@ function tick() {
 let useF = false;
 function fmtT(s) { const c = parseFloat(s); return isNaN(c) || !useF ? s : ((c * 9 / 5) + 32).toFixed(1) + '°F'; }
 document.querySelector('.clk').onclick = () => { useF = !useF; if (window.lastD) render(window.lastD); };
+const DEF = {ft1:18,ft2:28,fv1:1.0,fv2:1.5,fh1:40,fh2:65,vt1:20,vt2:30,vv1:0.8,vv2:1.2,vh1:55,vh2:78,p1:5.5,p2:6.5,e1:0.8,e2:2.4,w1:18,w2:24};
+let C = Object.assign({}, DEF, JSON.parse(localStorage.getItem('aci_cfg') || '{}')), ht;
+const clkEl = document.querySelector('.clk');
+clkEl.onpointerdown = () => { ht = setTimeout(() => { Object.keys(DEF).forEach(k => document.getElementById(k).value = C[k]); cfg.style.display = 'flex'; }, 600); };
+clkEl.onpointerup = clkEl.onpointerleave = () => clearTimeout(ht);
+function saveCfg() { Object.keys(DEF).forEach(k => { const v = parseFloat(document.getElementById(k).value); if (!isNaN(v)) C[k] = v; }); localStorage.setItem('aci_cfg', JSON.stringify(C)); cfg.style.display = 'none'; if (window.lastD) render(window.lastD); }
+
 tick(); setInterval(() => { tick(); const d = document.getElementById('dot'); if (d && window.lastTs) d.classList.toggle('off', Date.now() - window.lastTs > 30000); }, 1000);
 
 const S = {
@@ -241,7 +268,8 @@ function ports(id, list) {
 function render(d) {
 window.lastD = d;
 
-  [['f', '#34D399', 18, 28, 1.0, 1.5, 40, 65], ['v', '#60A5FA', 20, 30, 0.8, 1.2, 55, 78]].forEach(([k, ok, t1, t2, v1, v2, h1, h2]) => {
+  [['f', '#34D399', C.ft1, C.ft2, C.fv1, C.fv2, C.fh1, C.fh2], ['v', '#60A5FA', C.vt1, C.vt2, C.vv1, C.vv2, C.vh1, C.vh2]].forEach(([k, ok, t1, t2, v1, v2, h1, h2]) => {
+
     if (!d[k]) return;
 if (d[k].nm) document.getElementById(k + 'nm').textContent = d[k].nm;
 if (d[k].ts) window.lastTs = d[k].ts;
@@ -253,9 +281,10 @@ if (d[k].ts) window.lastTs = d[k].ts;
     const tr = document.getElementById(k + 'tr'), vr = document.getElementById(k + 'vr'), hr = document.getElementById(k + 'hr'), col = document.getElementById(k + 'c');
     tint(tr, d[k].t, t1, t2, ok); tint(vr, d[k].v, v1, v2, ok); tint(hr, d[k].h, h1, h2, ok);
     trend(tr, k + 't', d[k].t, 0.15);
-tint(document.getElementById('phr'), d.f.ph, 5.5, 6.5, '#34D399');
-tint(document.getElementById('ecr'), d.f.ec, 0.8, 2.4, '#34D399');
-tint(document.getElementById('wtr'), d.f.wt, 18, 24, '#34D399');
+tint(document.getElementById('phr'), d.f.ph, C.p1, C.p2, '#34D399');
+tint(document.getElementById('ecr'), d.f.ec, C.e1, C.e2, '#34D399');
+tint(document.getElementById('wtr'), d.f.wt, C.w1, C.w2, '#34D399');
+
  trend(vr, k + 'v', d[k].v, 0.02); trend(hr, k + 'h', d[k].h, 0.4);
     vr.classList.remove('ripple'); void vr.offsetWidth; vr.classList.add('ripple');
     if (col) { col.classList.remove('ping'); void col.offsetWidth; col.classList.add('ping'); }
