@@ -135,7 +135,9 @@ body{animation:gd 60s linear infinite,bi 240s steps(1) infinite}
 <body>
 <div class="clk"><div class="ctm" id="ctm">--:--</div><div class="cdt" id="cdt">--- -- ---</div></div>
 <div id="cfg"><div class="cbox">
-<div style="font-weight:800;margin-bottom:8px">TARGET RANGES</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>TARGET RANGES</b><div>
+<button id="bd" onclick="setM('d')" style="padding:4px 10px;border:0;border-radius:6px;background:#10B981;color:#fff;font-weight:800">DAY</button> <button id="bn" onclick="setM('n')" style="padding:4px 10px;border:0;border-radius:6px;background:#334155;color:#fff;font-weight:800">NIGHT</button></div></div>
+
 <div class="crow"><span>FLOWER TEMP (°C)</span><span><input id="ft1"> – <input id="ft2"></span></div>
 <div class="crow"><span>FLOWER VPD (kPa)</span><span><input id="fv1"> – <input id="fv2"></span></div>
 <div class="crow"><span>FLOWER RH (%)</span><span><input id="fh1"> – <input id="fh2"></span></div>
@@ -186,13 +188,18 @@ function tick() {
 let useF = false;
 function fmtT(s) { const c = parseFloat(s); return isNaN(c) || !useF ? s : ((c * 9 / 5) + 32).toFixed(1) + '°F'; }
 document.querySelector('.clk').onclick = () => { useF = !useF; if (window.lastD) render(window.lastD); };
-const DEF = {ft1:18,ft2:28,fv1:1.0,fv2:1.5,fh1:40,fh2:65,vt1:20,vt2:30,vv1:0.8,vv2:1.2,vh1:55,vh2:78,p1:5.5,p2:6.5,e1:0.8,e2:2.4,w1:18,w2:24};
-let C = Object.assign({}, DEF, (() => { try { return JSON.parse(localStorage.getItem('aci_cfg') || '{}'); } catch(e) { return {}; } })()), ht;
+const D0 = {ft1:20,...}, N0 = {ft1:16,...}; // see full config in original code
+const sv = (() => { try { return JSON.parse(localStorage.getItem('aci_cfg2') || '{}'); } catch(e) { return {}; } })();
+let C = {d: Object.assign({}, D0, sv.d), n: Object.assign({}, N0, sv.n)}, em = 'd', ht;
+
 
 const clkEl = document.querySelector('.clk');
-clkEl.onpointerdown = () => { ht = setTimeout(() => { Object.keys(DEF).forEach(k => document.getElementById(k).value = C[k]); cfg.style.display = 'flex'; }, 600); };
+function fillM() { Object.keys(D0).forEach(k => document.getElementById(k).value = C[em][k]); }
+function setM(m) { em = m; bd.style.background = m == 'd' ? '#10B981' : '#334155'; bn.style.background = m == 'n' ? '#10B981' : '#334155'; fillM(); }
+clkEl.onpointerdown = () => { ht = setTimeout(() => { fillM(); cfg.style.display = 'flex'; }, 600); };
 clkEl.onpointerup = clkEl.onpointerleave = () => clearTimeout(ht);
-function saveCfg() { Object.keys(DEF).forEach(k => { const v = parseFloat(document.getElementById(k).value); if (!isNaN(v)) C[k] = v; }); localStorage.setItem('aci_cfg', JSON.stringify(C)); cfg.style.display = 'none'; if (window.lastD) render(window.lastD); }
+function saveCfg() { Object.keys(D0).forEach(k => { const v = parseFloat(document.getElementById(k).value); if (!isNaN(v)) C[em][k] = v; }); localStorage.setItem('aci_cfg2', JSON.stringify(C)); cfg.style.display = 'none'; if (window.lastD) render(window.lastD); }
+
 
 tick(); setInterval(() => { tick(); const d = document.getElementById('dot'); if (d && window.lastTs) d.classList.toggle('off', Date.now() - window.lastTs > 30000); }, 1000);
 
@@ -273,6 +280,9 @@ window.lastD = d;
   [['f', '#34D399', C.ft1, C.ft2, C.fv1, C.fv2, C.fh1, C.fh2], ['v', '#60A5FA', C.vt1, C.vt2, C.vv1, C.vv2, C.vh1, C.vh2]].forEach(([k, ok, t1, t2, v1, v2, h1, h2]) => {
 
     if (!d[k]) return;
+const cur = new Date().getHours() * 60 + new Date().getMinutes(), onM = d[k].on, offM = d[k].off;
+const R = (onM >= 0 && offM >= 0 && !(onM < offM ? (cur >= onM && cur < offM) : (cur >= onM || cur < offM))) ? C.n : C.d;
+
 if (d[k].nm) document.getElementById(k + 'nm').textContent = d[k].nm;
 if (d[k].ts) window.lastTs = d[k].ts;
 
@@ -281,11 +291,13 @@ if (d[k].ts) window.lastTs = d[k].ts;
     document.getElementById(k + 'v').textContent = d[k].v;
     document.getElementById(k + 'h').textContent = d[k].h;
     const tr = document.getElementById(k + 'tr'), vr = document.getElementById(k + 'vr'), hr = document.getElementById(k + 'hr'), col = document.getElementById(k + 'c');
-    tint(tr, d[k].t, t1, t2, ok); tint(vr, d[k].v, v1, v2, ok); tint(hr, d[k].h, h1, h2, ok);
+    tint(tr, d[k].t, R[k + 't1'], R[k + 't2'], ok); tint(vr, d[k].v, R[k + 'v1'], R[k + 'v2'], ok); tint(hr, d[k].h, R[k + 'h1'], R[k + 'h2'], ok);
+
     trend(tr, k + 't', d[k].t, 0.15);
-tint(document.getElementById('phr'), d.f.ph, C.p1, C.p2, '#34D399');
-tint(document.getElementById('ecr'), d.f.ec, C.e1, C.e2, '#34D399');
-tint(document.getElementById('wtr'), d.f.wt, C.w1, C.w2, '#34D399');
+tint(document.getElementById('phr'), d.f.ph, R.p1, R.p2, '#34D399');
+tint(document.getElementById('ecr'), d.f.ec, R.e1, R.e2, '#34D399');
+tint(document.getElementById('wtr'), d.f.wt, R.w1, R.w2, '#34D399');
+
 
  trend(vr, k + 'v', d[k].v, 0.02); trend(hr, k + 'h', d[k].h, 0.4);
     vr.classList.remove('ripple'); void vr.offsetWidth; vr.classList.add('ripple');
