@@ -132,6 +132,8 @@ body{animation:gd 60s linear infinite,bi 240s steps(1) infinite}
 
 .crow{display:flex;justify-content:space-between;align-items:center;margin:7px 0;font-size:12px;font-weight:700}
 .crow input{width:64px;background:#050608;border:1px solid #334155;color:#F8FAFC;border-radius:6px;padding:4px;text-align:center}
+#cfg button{padding:5px 10px;border:0;border-radius:6px;background:#334155;color:#fff;font-weight:800}
+
 body.pip{background:#020A04 repeating-linear-gradient(0deg,#00000055 0 2px,transparent 2px 4px)!important;color:#39FF14}
 body.pip *{font-family:monospace!important;text-shadow:0 0 6px #39FF1480}
 body.pip .col{--c:#39FF14!important;border-color:#154720}
@@ -145,7 +147,10 @@ body.pip .clk,body.pip .cbox,body.pip .pcirc{background:#031207E6;border-color:#
 <div id="cfg"><div class="cbox">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>TARGET RANGES</b><div>
 <button id="bd" onclick="setM('d')" style="...">DAY</button>
-<button id="bn" onclick="setM('n')" style="...">NIGHT</button> <button id="bsk" onclick="togSk()" style="...">PIP</button></div></div>
+<button id="bd" onclick="setM('d')">DAY</button>
+<button id="bn" onclick="setM('n')">NIGHT</button>
+<button id="bsk" onclick="togSk()">PIP</button></div></div>
+
 
 
 
