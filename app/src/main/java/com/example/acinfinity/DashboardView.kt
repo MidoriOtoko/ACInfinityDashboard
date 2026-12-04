@@ -132,6 +132,11 @@ body{animation:gd 60s linear infinite,bi 240s steps(1) infinite}
 
 .crow{display:flex;justify-content:space-between;align-items:center;margin:7px 0;font-size:12px;font-weight:700}
 .crow input{width:64px;background:#050608;border:1px solid #334155;color:#F8FAFC;border-radius:6px;padding:4px;text-align:center}
+body.pip{background:#020A04 repeating-linear-gradient(0deg,#00000055 0 2px,transparent 2px 4px)!important;color:#39FF14}
+body.pip *{font-family:monospace!important;text-shadow:0 0 6px #39FF1480}
+body.pip .col{--c:#39FF14!important;border-color:#154720}
+body.pip .clk,body.pip .cbox,body.pip .pcirc{background:#031207E6;border-color:#39FF14}
+
 
 </style>
 </head>
@@ -139,7 +144,9 @@ body{animation:gd 60s linear infinite,bi 240s steps(1) infinite}
 <div class="clk"><div class="ctm" id="ctm">--:--</div><div class="cdt" id="cdt">--- -- ---</div></div>
 <div id="cfg"><div class="cbox">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>TARGET RANGES</b><div>
-<button id="bd" onclick="setM('d')" style="padding:4px 10px;border:0;border-radius:6px;background:#10B981;color:#fff;font-weight:800">DAY</button> <button id="bn" onclick="setM('n')" style="padding:4px 10px;border:0;border-radius:6px;background:#334155;color:#fff;font-weight:800">NIGHT</button></div></div>
+<button id="bd" ...>DAY</button> <button id="bn" ...>NIGHT</button>
+<button id="bsk" ...>PIP</button></div></div>
+
 
 <div class="crow"><span>FLOWER TEMP (°C)</span><span><input id="ft1"> – <input id="ft2"></span></div>
 <div class="crow"><span>FLOWER VPD (kPa)</span><span><input id="fv1"> – <input id="fv2"></span></div>
@@ -207,6 +214,10 @@ function setM(m) { em = m; bd.style.background = m == 'd' ? '#10B981' : '#334155
 clkEl.onpointerdown = () => { ht = setTimeout(() => { fillM(); cfg.style.display = 'flex'; }, 600); };
 clkEl.onpointerup = clkEl.onpointerleave = () => clearTimeout(ht);
 function saveCfg() { Object.keys(D0).forEach(k => { const v = parseFloat(document.getElementById(k).value); if (!isNaN(v)) C[em][k] = v; }); localStorage.setItem('aci_cfg2', JSON.stringify(C)); cfg.style.display = 'none'; if (window.lastD) render(window.lastD); }
+let isPip = localStorage.getItem('aci_sk') === 'pip';
+function apSk() { document.body.classList.toggle('pip', isPip); bsk.style.background = isPip ? '#10B981' : '#334155'; fnm.style.color = vnm.style.color = isPip ? '#39FF14' : ''; if (window.lastD) render(window.lastD); }
+function togSk() { isPip = !isPip; localStorage.setItem('aci_sk', isPip ? 'pip' : ''); apSk(); } apSk();
+
 
 
 tick(); setInterval(() => { tick(); const d = document.getElementById('dot'); if (d && window.lastTs) d.classList.toggle('off', Date.now() - window.lastTs > 30000); }, 1000);
@@ -312,7 +323,8 @@ tint(document.getElementById('wtr'), d.f.wt, C.d.w1, C.d.w2, '#34D399');
     vr.classList.remove('ripple'); void vr.offsetWidth; vr.classList.add('ripple');
     if (col) { col.classList.remove('ping'); void col.offsetWidth; col.classList.add('ping'); }
     ports(k + 'p', d[k].p);
-    dial(k, d[k].on, d[k].off, ok);
+    dial(k, d[k].on, d[k].off, isPip ? '#39FF14' : ok);
+
   });
   if (d.f) {
     document.getElementById('ph').textContent = d.f.ph;
