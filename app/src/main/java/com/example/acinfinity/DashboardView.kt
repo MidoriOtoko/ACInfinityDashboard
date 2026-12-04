@@ -146,10 +146,10 @@ body.pip .clk,body.pip .cbox,body.pip .pcirc{background:#031207E6;border-color:#
 <div class="clk"><div class="ctm" id="ctm">--:--</div><div class="cdt" id="cdt">--- -- ---</div></div>
 <div id="cfg"><div class="cbox">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>TARGET RANGES</b><div>
-<button id="bd" onclick="setM('d')" style="...">DAY</button>
 <button id="bd" onclick="setM('d')">DAY</button>
 <button id="bn" onclick="setM('n')">NIGHT</button>
 <button id="bsk" onclick="togSk()">PIP</button></div></div>
+
 
 
 
